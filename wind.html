@@ -4,7 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>snoopy-windy · GPX 바람 분석</title>
-<meta name="description" content="snoopy-windy — GPX 코스의 시간대별 바람·고도·속도·날씨를 분석합니다">
+<meta name="description" content="GPX 코스를 올리면 시간대별 바람·경사·날씨를 분석해 라이딩 조건을 미리 확인할 수 있는 도구">
+
+<!-- 공유 미리보기 (Open Graph / Twitter 카드) — og:image는 실제 이미지 파일이 없어 생략 -->
+<meta property="og:title" content="snoopy-windy · GPX 바람 분석">
+<meta property="og:description" content="GPX 코스를 올리면 시간대별 바람·경사·날씨를 분석해 라이딩 조건을 미리 확인할 수 있는 도구">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://my-snoopy.github.io/snoopy-windy/wind.html">
+<meta property="og:site_name" content="snoopy-windy">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="snoopy-windy · GPX 바람 분석">
+<meta name="twitter:description" content="GPX 코스를 올리면 시간대별 바람·경사·날씨를 분석해 라이딩 조건을 미리 확인할 수 있는 도구">
 
 <!-- PWA: 일반 -->
 <meta name="theme-color" content="#2563eb">
@@ -199,6 +210,35 @@
     background:#fff; border-bottom:1px solid #eee; flex-wrap:wrap; align-items:center;
   }
   .stat-pill { display:inline-block; padding:2px 8px; border-radius:10px; background:#eef; }
+
+  /* 결과 요약 카드 — 분석 완료 후 핵심 수치 한눈에 */
+  #summary {
+    display:flex; gap:10px; padding:10px 14px; flex-wrap:wrap; align-items:stretch;
+    background:linear-gradient(135deg,#eff6ff 0%,#f0fdf4 100%);
+    border-bottom:1px solid #dbeafe;
+  }
+  #summary.hidden { display:none !important; }
+  #summary .summary-item {
+    flex:1 1 140px; background:#ffffff; border:1px solid #dbeafe; border-radius:10px;
+    padding:8px 12px; display:flex; flex-direction:column; gap:2px;
+  }
+  #summary .summary-label { font-size:11px; font-weight:700; color:#64748b; letter-spacing:0.4px; }
+  #summary .summary-value { font-size:19px; font-weight:800; color:#1e3a8a; line-height:1.2; }
+  #summary .summary-sub { font-size:12px; font-weight:500; color:#475569; }
+  body.dark #summary { background:#111827; border-bottom-color:#374151; }
+  body.dark #summary .summary-item { background:#1f2937; border-color:#374151; }
+  body.dark #summary .summary-value { color:#93c5fd; }
+  body.dark #summary .summary-sub { color:#cbd5e1; }
+
+  /* 설정 링크 복사 버튼 — 보조(outline) 스타일 */
+  #panel button#shareSettings {
+    background:#ffffff; color:#2563eb;
+    border:1px solid #93c5fd; box-shadow:none;
+  }
+  #panel button#shareSettings:hover { background:#eff6ff; filter:none; }
+  body.dark #panel button#shareSettings { background:transparent; color:#93c5fd; border-color:#3b82f6; }
+  #panel.collapsed > #shareSettings,
+  #panel.tracking > #shareSettings { display:none !important; }
 
   #findBestTime {
     height:36px; padding:0 18px; font-size:13.5px; font-weight:700; letter-spacing:0.3px;
@@ -873,6 +913,7 @@
   <div class="panel-break"></div>
   <button id="run">분석</button>
   <button id="sampleCourse" type="button" title="내장 샘플 코스(한강 자전거길 일부)로 바로 분석합니다">▶ 샘플 코스</button>
+  <button id="shareSettings" type="button" title="출발 시각·방향·평속/파워·휴식 설정을 담은 링크를 복사합니다 (GPX 파일은 포함되지 않습니다)">🔗 설정 링크 복사</button>
   <button id="useCurrentLoc" type="button" title="현재 GPS 위치에서 가장 가까운 GPX 지점부터 분석합니다">📍 현재위치 기준</button>
   <button id="trackToggle" type="button" title="GPS 위치 변화에 따라 지도가 자동으로 따라갑니다">🛰 추적 시작</button>
   <button id="rerouteToggle" type="button" title="추적 시작 시 현재 위치 기준으로 코스 앞부분을 자동으로 잘라내고 재분석">🔄 재탐색 ON</button>
@@ -895,6 +936,7 @@
   <span class="head-pct" id="headPct">HEADWIND —</span>
 </div>
 
+<div id="summary" class="hidden" aria-label="분석 결과 요약"></div>
 <div id="stats"></div>
 <div id="map"></div>
 <div id="elevResizer" class="hidden" title="드래그하여 그래프 크기 조절"></div>
@@ -927,7 +969,7 @@
 
 // ===== 빌드 버전 (캐시된 구버전 식별용 — 매 commit 시 수동 갱신) =====
 // 화면 표시는 지도 좌측 하단 오버레이에서 처리 (build-ver-overlay)
-const BUILD_VERSION = '2026-12-18a';
+const BUILD_VERSION = '2026-12-18b';
 
 // 메인 그래프에 풍 영향 보정 속도 라인을 그릴지 여부 (기본 off)
 let SHOW_SPEED_LINE = false;
@@ -1089,6 +1131,69 @@ function findSegmentByDist(segments, targetM) {
   document.getElementById('startTime').value =
     `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 })();
+
+// ===== 설정 URL 공유 =====
+// 출발 시각·방향·입력 모드·평속/파워·체중+자전거·휴식 설정을 쿼리에 담습니다.
+// GPX 파일 자체는 URL에 담지 않습니다.
+const SETTING_FIELDS = [
+  ['start',     'startTime'],
+  ['dir',       'direction'],
+  ['mode',      'mode'],
+  ['speed',     'speed'],
+  ['power',     'power'],
+  ['weight',    'weight'],
+  ['rest',      'restMin'],
+  ['restEvery', 'restEveryKm'],
+];
+function buildSettingsUrl() {
+  const params = new URLSearchParams();
+  for (const [key, id] of SETTING_FIELDS) {
+    const v = document.getElementById(id).value;
+    if (v !== '' && v != null) params.set(key, v);
+  }
+  return `${location.origin}${location.pathname}?${params.toString()}`;
+}
+function syncSettingsToUrl() {
+  try {
+    const url = buildSettingsUrl();
+    history.replaceState(null, '', url);
+  } catch (e) { /* file:// 등에서는 조용히 무시 */ }
+}
+(function restoreSettingsFromUrl(){
+  const params = new URLSearchParams(location.search);
+  if (![...params.keys()].length) return;
+  const valid = {
+    dir:  ['forward', 'reverse', 'round'],
+    mode: ['speed', 'power'],
+  };
+  for (const [key, id] of SETTING_FIELDS) {
+    const v = params.get(key);
+    if (v == null || v === '') continue;
+    if (valid[key] && !valid[key].includes(v)) continue;
+    if (['speed','power','weight','rest','restEvery'].includes(key) && !isFinite(parseFloat(v))) continue;
+    if (key === 'start' && isNaN(new Date(v).getTime())) continue;
+    document.getElementById(id).value = v;
+  }
+  // 모드에 맞는 입력칸 표시 (mode change 핸들러 등록 전이라 직접 토글)
+  const power = document.getElementById('mode').value === 'power';
+  document.getElementById('speedLabel').style.display  = power ? 'none' : '';
+  document.getElementById('powerLabel').style.display  = power ? '' : 'none';
+  document.getElementById('weightLabel').style.display = power ? '' : 'none';
+})();
+for (const [, id] of SETTING_FIELDS) {
+  document.getElementById(id).addEventListener('change', syncSettingsToUrl);
+}
+document.getElementById('shareSettings').addEventListener('click', async () => {
+  const url = buildSettingsUrl();
+  syncSettingsToUrl();
+  const status = document.getElementById('status');
+  try {
+    await navigator.clipboard.writeText(url);
+    status.textContent = '설정 링크가 복사됐습니다. GPX 파일은 포함되지 않으니 받는 분이 같은 코스를 올려야 합니다.';
+  } catch (e) {
+    status.textContent = '설정 링크: ' + url;
+  }
+});
 
 const toRad = d => d * Math.PI / 180;
 const toDeg = r => r * 180 / Math.PI;
@@ -2572,6 +2677,41 @@ function renderStats(segments, startMs, totalH, avgKmh, kin) {
     <span class="stat-pill head-pill" style="background:#fde0ec; color:#7a0033;"><strong>역풍 구간</strong> ${(headDist/1000).toFixed(1)}km (${pct(headDist)})</span>
     ${(maxGrade > 0 || minGrade < 0) ? `<span class="stat-pill" style="background:#f1f5f9;"><strong>경사</strong> 최대 ${maxGrade.toFixed(1)}% / ${minGrade.toFixed(1)}%</span>` : ''}
   `;
+
+  // 결과 요약 카드 — 기존 계산값(순풍 비율·도착 예상·segment score) 재사용
+  const summaryEl = document.getElementById('summary');
+  if (summaryEl) {
+    const tailPctVal = tailwindPct(segments);
+    // 가장 힘든 구간: 역풍 성분(score × 풍속)이 가장 강한 segment
+    let hardest = null;
+    for (const s of segments) {
+      if (typeof s.score !== 'number' || s.score >= 0) continue;
+      const strength = s.score * (typeof s.windSpeed === 'number' ? s.windSpeed : 0);
+      if (!hardest || strength < hardest.strength) hardest = { seg: s, strength };
+    }
+    const hardestHtml = hardest
+      ? `<div class="summary-value">${(hardest.seg.cumDistance/1000).toFixed(1)} km 지점</div>
+         <div class="summary-sub">역풍 성분 ${(hardest.seg.score*100).toFixed(0)}% · 풍속 ${((hardest.seg.windSpeed||0)/3.6).toFixed(1)} m/s</div>`
+      : `<div class="summary-value">역풍 구간 없음</div>
+         <div class="summary-sub">전 구간 순풍 또는 측풍입니다</div>`;
+    summaryEl.innerHTML = `
+      <div class="summary-item">
+        <span class="summary-label">순풍 비율</span>
+        <div class="summary-value">${tailPctVal.toFixed(1)}%</div>
+        <div class="summary-sub">순풍 구간 ${(tailDist/1000).toFixed(1)}km (${pct(tailDist)}) · 역풍 구간 ${(headDist/1000).toFixed(1)}km (${pct(headDist)})</div>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">예상 도착</span>
+        <div class="summary-value">${fmtHHMM(new Date(arriveMs))}</div>
+        <div class="summary-sub">총 ${(totalM/1000).toFixed(1)}km · 소요 ${formatDuration(totalH)} · 평균 ${avgKmh.toFixed(1)} km/h</div>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">가장 힘든 구간</span>
+        ${hardestHtml}
+      </div>
+    `;
+    summaryEl.classList.remove('hidden');
+  }
 }
 function formatDuration(hours) {
   const h = Math.floor(hours);
