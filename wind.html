@@ -29,10 +29,10 @@
 
 <!-- 아이콘 (SVG data URI — 자전거 + 바람) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%232563eb'/%3E%3Cg stroke='%23ffffff' stroke-width='10' fill='none' stroke-linecap='round'%3E%3Cpath d='M28 70 Q70 56 110 70 T172 78'/%3E%3Cpath d='M28 100 Q70 86 110 100 T172 108'/%3E%3Cpath d='M28 130 Q70 116 110 130 T172 138'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%232563eb'/%3E%3Cg stroke='%23ffffff' stroke-width='10' fill='none' stroke-linecap='round'%3E%3Cpath d='M28 70 Q70 56 110 70 T172 78'/%3E%3Cpath d='M28 100 Q70 86 110 100 T172 108'/%3E%3Cpath d='M28 130 Q70 116 110 130 T172 138'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.svg">
 
-<!-- PWA Manifest (JS로 Blob URL 주입) -->
-<link rel="manifest" id="pwa-manifest">
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.webmanifest">
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -458,6 +458,7 @@
     overflow:hidden;
   }
   #windGraph.hidden { display:none !important; }
+  #installApp.hidden { display:none !important; }
   #windGraph canvas { display:block; }
   /* GPS 추적 위치 / 추적 재개 버튼 (오른쪽 하단, 십자선 아이콘) */
   .recenter-btn.leaflet-bar {
@@ -763,7 +764,8 @@
   #panel:is(.tracking, .collapsed) #run,
   #panel:is(.tracking, .collapsed) #useCurrentLoc,
   #panel:is(.tracking, .collapsed) #findBestTime,
-  #panel:is(.tracking, .collapsed) #aiPrompt { display: none !important; }
+  #panel:is(.tracking, .collapsed) #aiPrompt,
+  #panel:is(.tracking, .collapsed) #installApp { display: none !important; }
 
   /* 추적 중 stats: 평균 풍속/순풍/역풍은 지도 상단 정보바로 이동 → 숨김 */
   #stats.tracking .avg-wind-pill,
@@ -932,6 +934,7 @@
   <button id="run">분석</button>
   <button id="sampleCourse" type="button" title="내장 샘플 코스(한강 자전거길 일부)로 바로 분석합니다">▶ 샘플 코스</button>
   <button id="shareSettings" type="button" title="출발 시각·방향·평속/파워·휴식 설정을 담은 링크를 복사합니다 (GPX 파일은 포함되지 않습니다)">🔗 설정 링크 복사</button>
+  <button id="installApp" type="button" class="hidden" title="홈 화면에 앱으로 설치합니다">📲 앱 설치</button>
   <button id="useCurrentLoc" type="button" title="현재 GPS 위치에서 가장 가까운 GPX 지점부터 분석합니다">📍 현재위치 기준</button>
   <button id="trackToggle" type="button" title="GPS 위치 변화에 따라 지도가 자동으로 따라갑니다">🛰 추적 시작</button>
   <button id="rerouteToggle" type="button" title="추적 시작 시 현재 위치 기준으로 코스 앞부분을 자동으로 잘라내고 재분석">🔄 재탐색 ON</button>
@@ -950,6 +953,7 @@
       <p><strong>계산 방식:</strong> 평속 모드는 입력한 평속에 순풍·역풍 성분의 40%를 더하거나 빼서 구간 속도를 정합니다(경사는 반영되지 않습니다). 파워 모드는 입력 파워와 체중+자전거 무게로, 경사와 바람을 함께 반영한 물리 모델(구름저항·공기저항 포함)로 구간 속도를 계산합니다. 휴식은 설정한 간격마다 도착 예상에 더해집니다.</p>
       <p><strong>GPX 준비:</strong> Strava·Komoot 등에서 내보낸 .gpx 파일을 선택하거나 이 화면에 끌어다 놓으세요. 파일이 없으면 샘플 코스로 먼저 확인하실 수 있습니다.</p>
       <p><strong>설정 링크:</strong> 출발 시각·방향·평속/파워·휴식·바람 단위 설정만 링크에 담깁니다. GPX 파일은 포함되지 않으니 받는 분이 같은 코스를 올려야 합니다. 설정은 이 브라우저에도 저장돼 다음 방문 때 복원됩니다.</p>
+      <p id="installHelp"><strong>앱으로 설치:</strong> 안드로이드에서는 "📲 앱 설치" 버튼이 보이면 눌러 홈 화면에 설치할 수 있습니다. 아이폰에서는 Safari 공유 메뉴에서 "홈 화면에 추가"를 선택하세요. 설치하면 오프라인에서도 앱 화면이 열리지만, 바람·날씨 데이터와 지도는 인터넷 연결이 필요합니다.</p>
       <p><strong>재탐색:</strong> 추적을 시작할 때 현재 위치 기준으로 코스 앞부분을 자동으로 잘라내고 남은 구간을 다시 분석합니다. 버튼으로 켜고 끌 수 있습니다.</p>
     </div>
   </details>
@@ -998,7 +1002,7 @@
 
 // ===== 빌드 버전 (캐시된 구버전 식별용 — 매 commit 시 수동 갱신) =====
 // 화면 표시는 지도 좌측 하단 오버레이에서 처리 (build-ver-overlay)
-const BUILD_VERSION = '2026-12-18c';
+const BUILD_VERSION = '2026-12-18d';
 
 // 메인 그래프에 풍 영향 보정 속도 라인을 그릴지 여부 (기본 off)
 let SHOW_SPEED_LINE = false;
@@ -1006,32 +1010,7 @@ try {
   console.log('%c🌬 snoopy-windy', 'font-weight:bold;color:#2563eb', 'v' + BUILD_VERSION);
 } catch (_) {}
 
-// ===== PWA manifest 동적 주입 (단일 HTML 유지) =====
-(function injectManifest() {
-  const iconSvg = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%232563eb'/%3E%3Cg stroke='%23ffffff' stroke-width='10' fill='none' stroke-linecap='round'%3E%3Cpath d='M28 70 Q70 56 110 70 T172 78'/%3E%3Cpath d='M28 100 Q70 86 110 100 T172 108'/%3E%3Cpath d='M28 130 Q70 116 110 130 T172 138'/%3E%3C/g%3E%3C/svg%3E";
-  const manifest = {
-    name: 'snoopy-windy · GPX 바람 분석',
-    short_name: 'snoopy-windy',
-    description: 'snoopy-windy — GPX 코스의 시간대별 바람·고도·속도·날씨를 분석합니다',
-    start_url: './',
-    scope: './',
-    display: 'standalone',
-    orientation: 'portrait',
-    background_color: '#ffffff',
-    theme_color: '#2563eb',
-    lang: 'ko',
-    categories: ['sports', 'navigation', 'utilities'],
-    icons: [
-      { src: iconSvg, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-    ]
-  };
-  try {
-    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.getElementById('pwa-manifest');
-    if (link) link.href = url;
-  } catch (e) { console.warn('manifest 주입 실패', e); }
-})();
+// PWA manifest는 manifest.webmanifest 파일을 사용합니다.
 
 // ===== 세로 모드 잠금 시도 (PWA standalone / Android Chrome 전체화면에서만 동작) =====
 (function lockPortrait() {
@@ -4154,6 +4133,48 @@ document.getElementById('run').addEventListener('click', async () => {
     btn.disabled = false;
   }
 });
+</script>
+<script>
+// ===== PWA: 서비스 워커 등록과 설치 안내 =====
+(function () {
+  var standalone = window.matchMedia('(display-mode: standalone)').matches ||
+                   window.navigator.standalone === true;
+  var installBtn = document.getElementById('installApp');
+  var installHelp = document.getElementById('installHelp');
+  if (standalone) {
+    if (installBtn) installBtn.classList.add('hidden');
+    if (installHelp) installHelp.style.display = 'none';
+  }
+  if ('serviceWorker' in navigator &&
+      (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function (e) {
+        console.warn('서비스 워커 등록 실패', e);
+      });
+    });
+  }
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!standalone && installBtn) installBtn.classList.remove('hidden');
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    });
+  }
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    if (installBtn) installBtn.classList.add('hidden');
+    if (installHelp) installHelp.style.display = 'none';
+  });
+})();
 </script>
 </body>
 </html>

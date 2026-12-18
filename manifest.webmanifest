@@ -1,0 +1,31 @@
+{
+  "name": "snoopy-windy",
+  "short_name": "snoopy-windy",
+  "description": "GPX 코스를 올리면 시간대별 바람·경사·날씨를 분석해 라이딩 조건을 미리 확인할 수 있는 도구",
+  "lang": "ko",
+  "start_url": "./wind.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#2563eb",
+  "background_color": "#ffffff",
+  "categories": [
+    "sports",
+    "navigation",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
