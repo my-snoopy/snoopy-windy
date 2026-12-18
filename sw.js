@@ -1,14 +1,15 @@
 // snoopy-windy service worker
 // 앱 셸은 오프라인에서도 열리게 캐시하고, 바람/날씨 API와 지도 타일은
 // 낡은 데이터를 보여주지 않도록 network-first로 처리합니다.
-const VERSION = '2026-12-18d';
+const VERSION = '2026-12-18e';
 const SHELL_CACHE = 'snoopy-windy-shell-' + VERSION;
 const RUNTIME_CACHE = 'snoopy-windy-runtime-' + VERSION;
 const SHELL_FILES = [
   './wind.html',
   './manifest.webmanifest',
   './icon.svg',
-  './icon-maskable.svg'
+  './icon-maskable.svg',
+  './og-image.svg'
 ];
 
 self.addEventListener('install', (event) => {

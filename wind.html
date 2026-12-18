@@ -6,14 +6,18 @@
 <title>snoopy-windy · GPX 바람 분석</title>
 <meta name="description" content="GPX 코스를 올리면 시간대별 바람·경사·날씨를 분석해 라이딩 조건을 미리 확인할 수 있는 도구">
 
-<!-- 공유 미리보기 (Open Graph / Twitter 카드) — og:image는 실제 이미지 파일이 없어 생략 -->
+<!-- 공유 미리보기 (Open Graph / Twitter 카드) -->
 <meta property="og:title" content="snoopy-windy · GPX 바람 분석">
 <meta property="og:description" content="GPX 코스를 올리면 시간대별 바람·경사·날씨를 분석해 라이딩 조건을 미리 확인할 수 있는 도구">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://my-snoopy.github.io/snoopy-windy/wind.html">
 <meta property="og:site_name" content="snoopy-windy">
 <meta property="og:locale" content="ko_KR">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://my-snoopy.github.io/snoopy-windy/og-image.svg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://my-snoopy.github.io/snoopy-windy/og-image.svg">
 <meta name="twitter:title" content="snoopy-windy · GPX 바람 분석">
 <meta name="twitter:description" content="GPX 코스를 올리면 시간대별 바람·경사·날씨를 분석해 라이딩 조건을 미리 확인할 수 있는 도구">
 
@@ -29,7 +33,7 @@
 
 <!-- 아이콘 (SVG data URI — 자전거 + 바람) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%232563eb'/%3E%3Cg stroke='%23ffffff' stroke-width='10' fill='none' stroke-linecap='round'%3E%3Cpath d='M28 70 Q70 56 110 70 T172 78'/%3E%3Cpath d='M28 100 Q70 86 110 100 T172 108'/%3E%3Cpath d='M28 130 Q70 116 110 130 T172 138'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAFMklEQVR42u2d223jMBBFZcElpIVNY5uyUlla2PTg/TBgGLIs8TEczuNc5C+GRZFH85B5pcvtdluE9Pn1u6DZ+vn+kPqqSyccABEYlHY4wCI8ItVwwEQeSlbIyKPa5SuNHGCRMISskEEIaYcDMtLysUIGfLTAARnJ+VghAz7q4IAM+NiHAzLgYx8OyICPilYWpdVK2EDvAFghA73jg7SCytIKQjtwkFPQa2YhcqDDyEHYQLvBg8iBKEgRcCBBXf78/ccsICIHAg4EHAg4EHAg4EDAgYADAQcCDoSAAwEHAg4EHAg4EHAg4EDAgYADAQdCwIGAAwEHAg4EHGi+rmZH9vP98fn1e/x8//sHeErAINmyQ/a/nwxQQsEh+MI6QIkAxzggQMQxHJpYgIgbOGZhASWm4TCCBXzYgsMaFlBSpXUQE/e/0YvXubrG2Z2uqzgWate3yLEeX0IUGZhWRJZqeiQAEXk4OldFdklAxBAcPYsxehmes0btOEGkF45mMtSmvuQHPPjQ61ZOZ1xz0u/Hej5i+dGTtzNKkcPIJdgcRXKGEA04DM4sWWZ+QWp5Np+HXRVOHCGyOccJNcfuUZULi57Sp2qczbXt9OjYMOwhN8Hchd9gVYhULOetCe2I2NzBenoW5QNm9/lR01uSX4xkmRGDIXKI3duYGEKqbgSXjxM4vCKiMELgGHI7ZGgtovZjFnAIL8YmsJv6wbl2MMChsSo9lEjVmA0DAI45S7W7YIMan2YuHcDxbspmdQde7pD2z08cr6zmLSn7fIjMQ0yvrA4oBhGRPeWZcOhMbpJYMuI04xup1RCJZwPGK0s4nApHWq+s+IkrN2h4Za1n0om/5w2Bw9Gm7bm7MTYTZW1riDAcE72ynRv4sDC96moNi/JFev5k/9Hv3wAi8pHDgotaajDwIQlHPK8sfMjAgVc2sPDKBmm7XMKxWZWJ1+KDkqolF3l+FWnFU3wmy8wvSJ3awsIggldWpvSp9TL5ImPBK6vZzuCVzaUYdmq8skpNb8nnA3tlgaOrpHgsyVxEHsOIs4c0Uop5RBG8siByHnLwyoLICSh4ZeFjbF8za0cEcKiu0Ca6vHplR9xka+by6nRh9G8wjGhch/Y4Ab2yPXsv8MrKXjx4ZUMhgld25nyZRQSvLIionlour2wYOzVeWd8zu+CVdV3Vu/DKLvM2BuCVnTDvBx27qeepm/PK7s7a62TtfgavrKyuNqNF7buo8crajRx4ZYHDU6lFipkPh3H3B1HEGRy+njycmY+MXtlapNJ6ZVed69WIAa5tA58jl5ungtRsTE6SYjptiKNaWS/zWPvoH5tvhBy0KDJpZXNUR1dY1UM7rL0RsjY01g6bDcYuO6+es8Arq9HOmPLKjmisrjDR05g8ZxkL75V11sp65KNwmV97AeUoMroAouaQuRw1vbJtfVbDqIBDPmjjlYUPvaZm1qtlgWNC0Xe6SEZ2JgOHib5gdH9OQQoikrkMOKIhwjPBQESDDOCIgEgEryyUOMICOFyCormhBDgcUBLKK4s6WYnplUWRxE/2CDgQcCDgQMCBgAMBBwIOBBwIOFBiONI+mQQd6+f7g8iBSCsIOJAwHJQd6LXgIHKggrRC8ECbsEHkQBSkqBMOMgvaYLC++wdKTgZpBdXUHAQPwsZR5IAPyDhKK/ABGUc1B3wkJ+OkIIWPzGScdyvwkZaMolYWPnKSsRTe54CPhGQsy3K53W7lX8oLV5NgURE5CCEJyaiOHESRDEwIwAEigbGQgQNQggHxrP83pb6A2E/ONQAAAABJRU5ErkJggg==">
 
 <!-- PWA Manifest -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -873,6 +877,16 @@
   @media screen and (orientation: landscape) and (max-height: 500px) {
     #orientationLock { display: flex; }
   }
+
+  .preset-row { display:flex; gap:6px; align-items:flex-end; }
+  .preset-row button, #recentDelete, #compareDirections, #retryRun { font-size:13px; padding:6px 10px; }
+  #compareResult, #segmentDetails { flex-shrink:0; padding:8px 20px; background:#f8fafc; border-bottom:1px solid #e5e7eb; font-size:13px; }
+  #compareResult table, #segmentTableWrap table { border-collapse:collapse; width:100%; max-width:720px; }
+  #compareResult th, #compareResult td, #segmentTableWrap th, #segmentTableWrap td { border:1px solid #e2e8f0; padding:4px 8px; text-align:right; }
+  #compareResult th:first-child, #segmentTableWrap th:first-child { text-align:left; }
+  #segmentTableWrap { max-height:220px; overflow:auto; margin-top:8px; }
+  .best-candidate { margin:2px 4px 2px 0; font-size:13px; padding:5px 9px; }
+  body.dark #compareResult, body.dark #segmentDetails { background:#1e293b; color:#e2e8f0; }
 </style>
 </head>
 <body>
@@ -893,9 +907,17 @@
   <label>GPX 파일
     <input type="file" id="gpx" accept=".gpx,application/gpx+xml,application/xml,text/xml,application/octet-stream,*/*">
   </label>
+  <label>최근 코스
+    <select id="recentCourses"><option value="">저장된 코스 없음</option></select>
+  </label>
+  <button id="recentDelete" type="button" title="선택한 최근 코스를 삭제합니다">최근 코스 삭제</button>
   <label>출발 시각
     <input type="datetime-local" id="startTime">
   </label>
+  <div class="preset-row" aria-label="출발 시각 프리셋">
+    <button id="presetTomorrow" type="button">내일 아침 7시</button>
+    <button id="presetWeekend" type="button">이번 주말 토요일 7시</button>
+  </div>
   <label>방향
     <select id="direction">
       <option value="forward" selected>정방향</option>
@@ -940,6 +962,7 @@
   <button id="rerouteToggle" type="button" title="추적 시작 시 현재 위치 기준으로 코스 앞부분을 자동으로 잘라내고 재분석">🔄 재탐색 ON</button>
   <button id="compassToggle" type="button" title="폰 나침반(자기 센서) 방향으로 지도를 회전 — 정지 상태에서도 폰 돌리면 따라옴">🧭 나침반</button>
   <button id="findBestTime" type="button" disabled>⏱ 최적 시각</button>
+  <button id="compareDirections" type="button" title="같은 코스를 정방향과 역방향으로 비교합니다">⇄ 방향 비교</button>
   <button id="aiPrompt" type="button" disabled>🤖 AI 프롬프트</button>
   <button id="elevToggle" type="button" class="hidden" title="하단 고도/속도 그래프를 숨기거나 표시합니다">📊 그래프 숨김</button>
   <button id="darkToggle" type="button" title="다크 모드 토글">🌙</button>
@@ -954,6 +977,8 @@
       <p><strong>GPX 준비:</strong> Strava·Komoot 등에서 내보낸 .gpx 파일을 선택하거나 이 화면에 끌어다 놓으세요. 파일이 없으면 샘플 코스로 먼저 확인하실 수 있습니다.</p>
       <p><strong>설정 링크:</strong> 출발 시각·방향·평속/파워·휴식·바람 단위 설정만 링크에 담깁니다. GPX 파일은 포함되지 않으니 받는 분이 같은 코스를 올려야 합니다. 설정은 이 브라우저에도 저장돼 다음 방문 때 복원됩니다.</p>
       <p id="installHelp"><strong>앱으로 설치:</strong> 안드로이드에서는 "📲 앱 설치" 버튼이 보이면 눌러 홈 화면에 설치할 수 있습니다. 아이폰에서는 Safari 공유 메뉴에서 "홈 화면에 추가"를 선택하세요. 설치하면 오프라인에서도 앱 화면이 열리지만, 바람·날씨 데이터와 지도는 인터넷 연결이 필요합니다.</p>
+      <p><strong>개인정보:</strong> GPX 파일은 서버로 업로드되지 않고 이 브라우저 안에서만 분석됩니다. 바람 예보를 조회할 때 코스의 격자 좌표(위·경도 0.25° 단위)와, 고도가 없을 때 고도 보강용 좌표가 Open-Meteo로 전송됩니다. 현재 위치는 지도 표시와 재탐색 계산에 쓰이며, 현재 위치 바람을 조회할 때 그 좌표가 Open-Meteo로 전송됩니다. 최근 코스는 이 브라우저에만 저장되고 언제든 삭제할 수 있습니다.</p>
+      <p><strong>오류가 나면:</strong> 바람 데이터 조회에 실패하면 안내와 함께 다시 시도 버튼이 표시됩니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요. 출발 시각이 예보 범위(과거 2일~앞으로 16일)를 벗어나면 바람 값이 비어 있을 수 있습니다.</p>
       <p><strong>재탐색:</strong> 추적을 시작할 때 현재 위치 기준으로 코스 앞부분을 자동으로 잘라내고 남은 구간을 다시 분석합니다. 버튼으로 켜고 끌 수 있습니다.</p>
     </div>
   </details>
@@ -970,12 +995,19 @@
 </div>
 
 <div id="summary" class="hidden" aria-label="분석 결과 요약"></div>
+<div id="compareResult" class="hidden" aria-label="정방향 역방향 비교"></div>
+<details id="segmentDetails" class="hidden">
+  <summary>구간별 표와 고도 프로필</summary>
+  <div id="elevProfile"></div>
+  <div id="segmentTableWrap"></div>
+</details>
 <div id="stats"></div>
 <div id="map"></div>
 <div id="elevResizer" class="hidden" title="드래그하여 그래프 크기 조절"></div>
 <div id="elevation" class="hidden"></div>
 <div id="windGraph" class="hidden"></div>
 <div id="status">GPX 파일을 선택하세요.</div>
+<button id="retryRun" type="button" class="hidden">다시 시도</button>
 
 <!-- AI 프롬프트 모달 -->
 <div id="aiModal" class="modal-overlay" style="display:none;">
@@ -1002,7 +1034,7 @@
 
 // ===== 빌드 버전 (캐시된 구버전 식별용 — 매 commit 시 수동 갱신) =====
 // 화면 표시는 지도 좌측 하단 오버레이에서 처리 (build-ver-overlay)
-const BUILD_VERSION = '2026-12-18d';
+const BUILD_VERSION = '2026-12-18e';
 
 // 메인 그래프에 풍 영향 보정 속도 라인을 그릴지 여부 (기본 off)
 let SHOW_SPEED_LINE = false;
@@ -2122,7 +2154,7 @@ async function fetchWindGrid(segments, statusEl, model) {
     const k = `${lat.toFixed(2)},${lon.toFixed(2)}`;
     if (!groups.has(k)) groups.set(k, { lat, lon });
   }
-  let i = 0; const total = groups.size;
+  let i = 0; const total = groups.size; let failures = 0;
   for (const [k, g] of groups) {
     i++;
     statusEl.textContent = `풍 데이터 조회 중 ${i}/${total}…`;
@@ -2141,8 +2173,15 @@ async function fetchWindGrid(segments, statusEl, model) {
       }
       cache.set(k, data);
     } catch (e) {
+      failures++;
       console.error('Open-Meteo 호출 실패', k, e);
     }
+  }
+  if (total > 0 && cache.size === 0) {
+    throw new Error('바람 데이터 조회에 실패했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+  }
+  if (failures > 0) {
+    statusEl.textContent = `일부 구간(${failures}/${total}) 바람 조회 실패 — 해당 구간은 비어 있을 수 있습니다.`;
   }
   return cache;
 }
@@ -2800,6 +2839,29 @@ function formatTimeShift(min) {
   const btn    = document.getElementById('findBestTime');
   const result = document.getElementById('bestResult');
 
+  function applyDelta(deltaSec) {
+    const a = analysis;
+    const newStart = a.startMs + deltaSec * 1000;
+    applyKinematics(a.segments, a.mode, a.speed, a.power, a.mass, newStart, a.restMin, a.restEvery);
+    mapWindToSegments(a.segments, a.cache);
+    const kin = applyKinematics(a.segments, a.mode, a.speed, a.power, a.mass, newStart, a.restMin, a.restEvery);
+    drawSegments(a.segments);
+    const totalM = a.segments.reduce((acc, s) => acc + s.distance, 0);
+    const totalH = (a.segments[a.segments.length-1].cumTimeSec || 0) / 3600;
+    const avgKmh = totalH > 0 ? (totalM/1000) / totalH : 0;
+    renderGauge(a.segments, totalH);
+    renderStats(a.segments, newStart, totalH, avgKmh, kin);
+    renderElevation(a.segments, avgKmh);
+    lastSegments = a.segments;
+    lastAvgKmh   = avgKmh;
+    a.startMs = newStart;
+    const d = new Date(newStart);
+    const pad2 = (n) => String(n).padStart(2, '0');
+    document.getElementById('startTime').value =
+      `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    syncSettingsToUrl();
+  }
+
   btn.addEventListener('click', () => {
     if (!analysis) return;
     btn.disabled = true;
@@ -2807,39 +2869,33 @@ function formatTimeShift(min) {
     setTimeout(() => {
       const a = analysis;
       const RANGE = 6 * 3600, STEP = 30 * 60;
-      let best = { tailPct: -1, deltaSec: 0 };
-      // 1) 25개 후보 시각 평가
+      const candidates = [];
       for (let d = -RANGE; d <= RANGE; d += STEP) {
         const newStart = a.startMs + d * 1000;
         applyKinematics(a.segments, a.mode, a.speed, a.power, a.mass, newStart, a.restMin, a.restEvery);
         mapWindToSegments(a.segments, a.cache);
-        const pct = tailwindPct(a.segments);
-        if (pct > best.tailPct) best = { tailPct: pct, deltaSec: d };
+        candidates.push({ deltaSec: d, tailPct: tailwindPct(a.segments) });
       }
-      // 2) best 시각으로 정밀 적용 (kinematics + mapping + kinematics)
-      const newStart = a.startMs + best.deltaSec * 1000;
-      applyKinematics(a.segments, a.mode, a.speed, a.power, a.mass, newStart, a.restMin, a.restEvery);
+      // 원래 시각으로 상태 복원 (후보를 눌러야 적용됨)
+      applyKinematics(a.segments, a.mode, a.speed, a.power, a.mass, a.startMs, a.restMin, a.restEvery);
       mapWindToSegments(a.segments, a.cache);
-      const kin = applyKinematics(a.segments, a.mode, a.speed, a.power, a.mass, newStart, a.restMin, a.restEvery);
-      // 3) 모든 화면 재렌더
-      drawSegments(a.segments);
-      const totalM = a.segments.reduce((acc, s) => acc + s.distance, 0);
-      const totalH = (a.segments[a.segments.length-1].cumTimeSec || 0) / 3600;
-      const avgKmh = totalH > 0 ? (totalM/1000) / totalH : 0;
-      renderGauge(a.segments, totalH);
-      renderStats(a.segments, newStart, totalH, avgKmh, kin);
-      renderElevation(a.segments, avgKmh);
-      lastSegments = a.segments;
-      lastAvgKmh   = avgKmh;
-      // 4) baseline + 출발시각 input 동기화
-      a.startMs = newStart;
-      const d = new Date(newStart);
+      applyKinematics(a.segments, a.mode, a.speed, a.power, a.mass, a.startMs, a.restMin, a.restEvery);
+      candidates.sort((x, y) => y.tailPct - x.tailPct);
+      const top = candidates.slice(0, 5);
       const pad2 = (n) => String(n).padStart(2, '0');
-      document.getElementById('startTime').value =
-        `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-
-      const minutes = Math.round(best.deltaSec / 60);
-      result.textContent = `최적 ${formatTimeShift(minutes)} 적용됨 → TAILWIND ${best.tailPct.toFixed(1)}%`;
+      result.innerHTML = '최적 출발 후보 (눌러서 적용): ';
+      for (const c of top) {
+        const d = new Date(a.startMs + c.deltaSec * 1000);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'best-candidate';
+        b.textContent = `${pad2(d.getMonth()+1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())} (${formatTimeShift(Math.round(c.deltaSec/60))}) 순풍 ${c.tailPct.toFixed(1)}%`;
+        b.addEventListener('click', () => {
+          applyDelta(c.deltaSec);
+          result.textContent = `최적 ${formatTimeShift(Math.round(c.deltaSec/60))} 적용됨 → TAILWIND ${c.tailPct.toFixed(1)}%`;
+        });
+        result.appendChild(b);
+      }
       btn.disabled = false;
       btn.textContent = '⏱ 최적 시각';
     }, 50);
@@ -4048,6 +4104,7 @@ document.getElementById('run').addEventListener('click', async () => {
   const model = 'ecmwf_ifs025'; // ECMWF 고정
 
   btn.disabled = true;
+  document.getElementById('retryRun').classList.add('hidden');
   lastAnalysisRunMs = Date.now();
   try {
     const startMs = new Date(startStr).getTime();
@@ -4129,6 +4186,194 @@ document.getElementById('run').addEventListener('click', async () => {
   } catch (e) {
     console.error(e);
     status.textContent = '오류: ' + e.message;
+    document.getElementById('retryRun').classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ===== 추가 기능: 프리셋·최근 코스·방향 비교·구간 표·재시도 =====
+(function setupPresets() {
+  const pad2 = n => String(n).padStart(2, '0');
+  const setStart = (d) => {
+    d.setHours(7, 0, 0, 0);
+    const el = document.getElementById('startTime');
+    el.value = `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T07:00`;
+    el.dispatchEvent(new Event('change'));
+    document.getElementById('status').textContent = '출발 시각을 ' + el.value.replace('T', ' ') + '로 설정했습니다.';
+  };
+  document.getElementById('presetTomorrow').addEventListener('click', () => {
+    const d = new Date(); d.setDate(d.getDate() + 1); setStart(d);
+  });
+  document.getElementById('presetWeekend').addEventListener('click', () => {
+    const d = new Date();
+    let add = (6 - d.getDay() + 7) % 7; // 다음 토요일
+    if (add === 0 && d.getHours() >= 7) add = 7;
+    d.setDate(d.getDate() + add); setStart(d);
+  });
+})();
+
+const RECENT_KEY = 'wind_recent_courses';
+const RECENT_MAX = 5;
+const RECENT_MAX_BYTES = 1500000;
+function loadRecentCourses() {
+  try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch (_) { return []; }
+}
+function refreshRecentSelect() {
+  const sel = document.getElementById('recentCourses');
+  const list = loadRecentCourses();
+  sel.innerHTML = '';
+  if (!list.length) {
+    sel.innerHTML = '<option value="">저장된 코스 없음</option>';
+    return;
+  }
+  sel.innerHTML = '<option value="">최근 코스 선택…</option>' +
+    list.map((c, i) => `<option value="${i}">${c.name.replace(/</g, '&lt;')}</option>`).join('');
+}
+function saveRecentCourse(name, text) {
+  if (!text || text.length > RECENT_MAX_BYTES) return;
+  try {
+    let list = loadRecentCourses().filter(c => c.text !== text);
+    list.unshift({ name: name || '이름 없는 코스', text, savedAt: Date.now() });
+    list = list.slice(0, RECENT_MAX);
+    while (list.length) {
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); break; }
+      catch (_) { list.pop(); }
+    }
+    refreshRecentSelect();
+  } catch (_) { /* 저장 실패는 무시 */ }
+}
+(function setupRecentCourses() {
+  refreshRecentSelect();
+  const sel = document.getElementById('recentCourses');
+  sel.addEventListener('change', () => {
+    const list = loadRecentCourses();
+    const c = list[Number(sel.value)];
+    if (!c) return;
+    gpxText = c.text;
+    document.getElementById('status').textContent = `최근 코스 "${c.name}" 로드됨 — 분석 버튼을 누르세요.`;
+  });
+  document.getElementById('recentDelete').addEventListener('click', () => {
+    const list = loadRecentCourses();
+    const idx = Number(sel.value);
+    if (!list[idx]) { document.getElementById('status').textContent = '삭제할 최근 코스를 먼저 선택하세요.'; return; }
+    const removed = list.splice(idx, 1)[0];
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (_) {}
+    refreshRecentSelect();
+    document.getElementById('status').textContent = `최근 코스 "${removed.name}"를 삭제했습니다.`;
+  });
+  // 파일 로드 시 최근 코스에 저장 (기존 loadGpxFile 감싸기)
+  const origLoad = loadGpxFile;
+  loadGpxFile = async function (f) {
+    await origLoad(f);
+    if (f && gpxText) saveRecentCourse(f.name, gpxText);
+  };
+  document.getElementById('sampleCourse').addEventListener('click', () => {
+    saveRecentCourse('샘플 코스 (한강 여의도→잠실)', buildSampleGpx());
+  });
+})();
+
+document.getElementById('retryRun').addEventListener('click', () => {
+  document.getElementById('retryRun').classList.add('hidden');
+  document.getElementById('run').click();
+});
+
+// 구간별 표 + 고도 프로필 (renderStats 감싸기)
+function renderSegmentTable(segments) {
+  const wrap = document.getElementById('segmentTableWrap');
+  const details = document.getElementById('segmentDetails');
+  const profile = document.getElementById('elevProfile');
+  if (!wrap || !segments || !segments.length) return;
+  const bins = new Map();
+  let binKm = 0, binDist = 0;
+  for (const s of segments) {
+    if (binDist >= 1000) { binKm++; binDist = 0; }
+    const km = binKm;
+    if (!bins.has(km)) bins.set(km, { dist: 0, scoreAcc: 0, windAcc: 0, gradeAcc: 0, eleEnd: null, startKm: (s.cumDistance - s.distance) / 1000, endKm: s.cumDistance / 1000 });
+    const b = bins.get(km);
+    binDist += s.distance;
+    b.dist += s.distance;
+    if (typeof s.score === 'number') b.scoreAcc += s.score * s.distance;
+    if (typeof s.windSpeed === 'number') b.windAcc += s.windSpeed * s.distance;
+    if (typeof s.grade === 'number') b.gradeAcc += s.grade * s.distance;
+    if (typeof s.b.ele === 'number') b.eleEnd = s.b.ele;
+    b.endKm = s.cumDistance / 1000;
+  }
+  const rows = [...bins.entries()].sort((a, b) => a[0] - b[0]).map(([km, b]) => {
+    const score = b.dist ? b.scoreAcc / b.dist : 0;
+    const label = score > 0.1 ? '순풍' : score < -0.1 ? '역풍' : '측풍';
+    return `<tr><td>${b.startKm.toFixed(1)}–${b.endKm.toFixed(1)} km</td><td>${label} ${(score * 100).toFixed(0)}%</td>` +
+      `<td>${fmtWind(b.dist ? b.windAcc / b.dist : 0)}</td>` +
+      `<td>${b.eleEnd == null ? '—' : b.eleEnd.toFixed(0) + ' m'}</td>` +
+      `<td>${(b.dist ? b.gradeAcc / b.dist : 0).toFixed(1)}%</td></tr>`;
+  }).join('');
+  wrap.innerHTML = `<table><thead><tr><th>구간</th><th>바람 성분</th><th>풍속</th><th>고도</th><th>경사</th></tr></thead><tbody>${rows}</tbody></table>`;
+  // 고도 프로필 SVG
+  const pts = segments.filter(s => typeof s.b.ele === 'number');
+  if (pts.length > 1 && profile) {
+    const maxKm = segments[segments.length - 1].cumDistance / 1000 || 1;
+    const eles = pts.map(s => s.b.ele);
+    const minE = Math.min(...eles), maxE = Math.max(...eles), span = Math.max(1, maxE - minE);
+    const W = 720, H = 90;
+    const line = pts.map(s => `${(s.cumDistance / 1000 / maxKm * W).toFixed(1)},${(H - 6 - (s.b.ele - minE) / span * (H - 14)).toFixed(1)}`).join(' ');
+    profile.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="고도 프로필">` +
+      `<polyline points="${line}" fill="none" stroke="#2563eb" stroke-width="2"/></svg>` +
+      `<div>고도 ${minE.toFixed(0)}–${maxE.toFixed(0)} m · 총 ${maxKm.toFixed(1)} km</div>`;
+  }
+  details.classList.remove('hidden');
+}
+(function wrapRenderStats() {
+  const orig = renderStats;
+  renderStats = function (segments, startMs, totalH, avgKmh, kin) {
+    orig(segments, startMs, totalH, avgKmh, kin);
+    try { renderSegmentTable(segments); } catch (e) { console.error(e); }
+  };
+})();
+
+// 정방향·역방향 비교 (기존 바람 캐시 재사용)
+document.getElementById('compareDirections').addEventListener('click', async () => {
+  const status = document.getElementById('status');
+  const out = document.getElementById('compareResult');
+  if (!gpxText) { status.textContent = 'GPX 파일을 먼저 선택하세요.'; return; }
+  const startStr = document.getElementById('startTime').value;
+  if (!startStr) { status.textContent = '출발 시각을 입력하세요.'; return; }
+  const mode = document.getElementById('mode').value;
+  const speedKmh = parseFloat(document.getElementById('speed').value);
+  const powerW = parseFloat(document.getElementById('power').value);
+  const massKg = parseFloat(document.getElementById('weight').value);
+  const restMin = parseFloat(document.getElementById('restMin').value) || 0;
+  const restEveryKm = parseFloat(document.getElementById('restEveryKm').value) || 0;
+  const startMs = new Date(startStr).getTime();
+  const btn = document.getElementById('compareDirections');
+  btn.disabled = true;
+  try {
+    status.textContent = '정방향·역방향 비교 중…';
+    const rawPts = parseGPX(gpxText);
+    await fillElevationIfMissing(rawPts, status);
+    const results = {};
+    for (const dir of ['forward', 'reverse']) {
+      const pts = applyDirection(rawPts, dir);
+      const segs = buildSegments(pts, startMs, mode === 'speed' ? speedKmh : 25);
+      const cache = (analysis && analysis.cache) ? analysis.cache : await fetchWindGrid(segs, status, 'ecmwf_ifs025');
+      mapWindToSegments(segs, cache);
+      applyKinematics(segs, mode, speedKmh, powerW, massKg, startMs, restMin, restEveryKm);
+      mapWindToSegments(segs, cache);
+      applyKinematics(segs, mode, speedKmh, powerW, massKg, startMs, restMin, restEveryKm);
+      const totalH = (segs[segs.length - 1].cumTimeSec || 0) / 3600;
+      results[dir] = { tailPct: tailwindPct(segs), totalH };
+    }
+    const better = results.forward.tailPct >= results.reverse.tailPct ? '정방향' : '역방향';
+    out.innerHTML = `<strong>방향 비교</strong> — ${better}이 순풍 비율이 더 높습니다.` +
+      `<table><thead><tr><th>방향</th><th>순풍 비율</th><th>예상 소요</th></tr></thead><tbody>` +
+      `<tr><td>정방향</td><td>${results.forward.tailPct.toFixed(1)}%</td><td>${formatDuration(results.forward.totalH)}</td></tr>` +
+      `<tr><td>역방향</td><td>${results.reverse.tailPct.toFixed(1)}%</td><td>${formatDuration(results.reverse.totalH)}</td></tr>` +
+      `</tbody></table>`;
+    out.classList.remove('hidden');
+    status.textContent = '방향 비교 완료.';
+  } catch (e) {
+    console.error(e);
+    status.textContent = '방향 비교 오류: ' + e.message + ' 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+    document.getElementById('retryRun').classList.remove('hidden');
   } finally {
     btn.disabled = false;
   }
