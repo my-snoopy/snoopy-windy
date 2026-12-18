@@ -230,6 +230,18 @@
   body.dark #summary .summary-value { color:#93c5fd; }
   body.dark #summary .summary-sub { color:#cbd5e1; }
 
+  /* FAQ/도움말 — 접을 수 있는 영역 */
+  #panel details.faq { flex-basis:100%; order:20; font-size:12.5px; color:#334155; }
+  #panel details.faq summary { cursor:pointer; font-weight:700; color:#2563eb; padding:4px 0; }
+  #panel details.faq .faq-body { line-height:1.55; padding:4px 2px 8px; }
+  #panel details.faq .faq-body p { margin:0 0 6px; }
+  body.dark #panel details.faq { color:#cbd5e1; }
+  body.dark #panel details.faq summary { color:#93c5fd; }
+  #panel.collapsed > details.faq, #panel.tracking > details.faq { display:none !important; }
+  /* GPX 드래그앤드롭 강조 */
+  #panel.dragover { outline:3px dashed #2563eb; outline-offset:-6px; background:#eff6ff; }
+  body.dark #panel.dragover { background:#1e3a8a; }
+
   /* 설정 링크 복사 버튼 — 보조(outline) 스타일 */
   #panel button#shareSettings {
     background:#ffffff; color:#2563eb;
@@ -910,6 +922,12 @@
   <label>휴식 간격 (km)
     <input type="number" id="restEveryKm" value="20" min="5" max="200" step="5">
   </label>
+  <label>바람 단위
+    <select id="windUnit">
+      <option value="ms" selected>m/s</option>
+      <option value="kmh">km/h</option>
+    </select>
+  </label>
   <div class="panel-break"></div>
   <button id="run">분석</button>
   <button id="sampleCourse" type="button" title="내장 샘플 코스(한강 자전거길 일부)로 바로 분석합니다">▶ 샘플 코스</button>
@@ -924,6 +942,17 @@
   <button id="darkToggle" type="button" title="다크 모드 토글">🌙</button>
   <button id="windGraphToggle" type="button" class="hidden" title="경사 그래프 아래에 바람 영향 막대 그래프와 메인 그래프 속도 라인을 표시합니다">🌪 바람 정보</button>
   <span id="bestResult"></span>
+  <details class="faq" id="faq">
+    <summary>❓ 도움말 · 데이터 출처와 계산 방식</summary>
+    <div class="faq-body">
+      <p><strong>바람·날씨 데이터:</strong> Open-Meteo 예보 API의 ECMWF 모델(ecmwf_ifs025)에서 지상 10m 풍속·풍향과 기온·날씨·강수·습도를 시간 단위로 가져옵니다. 코스를 위·경도 0.25° 격자로 나눠 각 구간이 지나는 예상 시각의 값을 적용합니다. 분석할 때마다 새로 조회하며, 예보는 과거 2일부터 앞으로 16일까지 조회합니다.</p>
+      <p><strong>고도:</strong> GPX에 고도가 없으면 Open-Meteo 고도 API로 보강합니다. 경사는 약 100m 구간으로 평활해 계산합니다.</p>
+      <p><strong>계산 방식:</strong> 평속 모드는 입력한 평속에 순풍·역풍 성분의 40%를 더하거나 빼서 구간 속도를 정합니다(경사는 반영되지 않습니다). 파워 모드는 입력 파워와 체중+자전거 무게로, 경사와 바람을 함께 반영한 물리 모델(구름저항·공기저항 포함)로 구간 속도를 계산합니다. 휴식은 설정한 간격마다 도착 예상에 더해집니다.</p>
+      <p><strong>GPX 준비:</strong> Strava·Komoot 등에서 내보낸 .gpx 파일을 선택하거나 이 화면에 끌어다 놓으세요. 파일이 없으면 샘플 코스로 먼저 확인하실 수 있습니다.</p>
+      <p><strong>설정 링크:</strong> 출발 시각·방향·평속/파워·휴식·바람 단위 설정만 링크에 담깁니다. GPX 파일은 포함되지 않으니 받는 분이 같은 코스를 올려야 합니다. 설정은 이 브라우저에도 저장돼 다음 방문 때 복원됩니다.</p>
+      <p><strong>재탐색:</strong> 추적을 시작할 때 현재 위치 기준으로 코스 앞부분을 자동으로 잘라내고 남은 구간을 다시 분석합니다. 버튼으로 켜고 끌 수 있습니다.</p>
+    </div>
+  </details>
 </div>
 
 <div id="gauge" title="바람 성분 비율: 순풍 +1 ~ 역풍 -1. 순풍/역풍 판정은 |비율| 0.15 이상, 강한 순풍/역풍은 |비율| 0.5 이상이면서 풍속 8km/h 이상, 풍속 1km/h 미만은 무풍으로 표시합니다.">
@@ -931,7 +960,7 @@
   <div class="bar-wrap">
     <div class="bar"></div>
     <div class="bar-scale" aria-hidden="true"><span>+1</span><span>+0.5</span><span>0 측풍</span><span>-0.5</span><span>-1</span></div>
-    <div class="bar-note">바람 성분 비율 · 강한 순풍/역풍: |비율| ≥ 0.5 &amp; 풍속 ≥ 8km/h</div>
+    <div class="bar-note" id="barNote">바람 성분 비율 · 강한 순풍/역풍: |비율| ≥ 0.5 &amp; 풍속 ≥ 2.2m/s</div>
   </div>
   <span class="head-pct" id="headPct">HEADWIND —</span>
 </div>
@@ -969,7 +998,7 @@
 
 // ===== 빌드 버전 (캐시된 구버전 식별용 — 매 commit 시 수동 갱신) =====
 // 화면 표시는 지도 좌측 하단 오버레이에서 처리 (build-ver-overlay)
-const BUILD_VERSION = '2026-12-18b';
+const BUILD_VERSION = '2026-12-18c';
 
 // 메인 그래프에 풍 영향 보정 속도 라인을 그릴지 여부 (기본 off)
 let SHOW_SPEED_LINE = false;
@@ -1144,7 +1173,18 @@ const SETTING_FIELDS = [
   ['weight',    'weight'],
   ['rest',      'restMin'],
   ['restEvery', 'restEveryKm'],
+  ['unit',      'windUnit'],
 ];
+// 바람 단위 표기 — 내부 값은 km/h, 표시만 선택 단위로 변환
+function windUnit() { const el = document.getElementById('windUnit'); return el ? el.value : 'ms'; }
+function fmtWind(kmh) {
+  const v = (typeof kmh === 'number' && isFinite(kmh)) ? kmh : 0;
+  return windUnit() === 'kmh' ? `${v.toFixed(1)} km/h` : `${(v/3.6).toFixed(1)} m/s`;
+}
+function updateBarNote() {
+  const el = document.getElementById('barNote');
+  if (el) el.textContent = `바람 성분 비율 · 강한 순풍/역풍: |비율| ≥ 0.5 & 풍속 ≥ ${fmtWind(8)}`;
+}
 function buildSettingsUrl() {
   const params = new URLSearchParams();
   for (const [key, id] of SETTING_FIELDS) {
@@ -1158,22 +1198,37 @@ function syncSettingsToUrl() {
     const url = buildSettingsUrl();
     history.replaceState(null, '', url);
   } catch (e) { /* file:// 등에서는 조용히 무시 */ }
+  // 마지막 설정을 브라우저에 저장 (다음 방문 복원용, URL 쿼리가 우선)
+  try {
+    const obj = {};
+    for (const [key, id] of SETTING_FIELDS) obj[key] = document.getElementById(id).value;
+    localStorage.setItem('wind_settings', JSON.stringify(obj));
+  } catch (e) { /* 저장 불가 환경에서는 조용히 무시 */ }
 }
 (function restoreSettingsFromUrl(){
-  const params = new URLSearchParams(location.search);
-  if (![...params.keys()].length) return;
   const valid = {
     dir:  ['forward', 'reverse', 'round'],
     mode: ['speed', 'power'],
+    unit: ['ms', 'kmh'],
   };
-  for (const [key, id] of SETTING_FIELDS) {
-    const v = params.get(key);
-    if (v == null || v === '') continue;
-    if (valid[key] && !valid[key].includes(v)) continue;
-    if (['speed','power','weight','rest','restEvery'].includes(key) && !isFinite(parseFloat(v))) continue;
-    if (key === 'start' && isNaN(new Date(v).getTime())) continue;
-    document.getElementById(id).value = v;
-  }
+  const applySettings = (get) => {
+    for (const [key, id] of SETTING_FIELDS) {
+      const v = get(key);
+      if (v == null || v === '') continue;
+      if (valid[key] && !valid[key].includes(v)) continue;
+      if (['speed','power','weight','rest','restEvery'].includes(key) && !isFinite(parseFloat(v))) continue;
+      if (key === 'start' && isNaN(new Date(v).getTime())) continue;
+      document.getElementById(id).value = v;
+    }
+  };
+  // 1) 지난 방문 설정(localStorage) 복원
+  try {
+    const saved = JSON.parse(localStorage.getItem('wind_settings') || 'null');
+    if (saved && typeof saved === 'object') applySettings(k => saved[k]);
+  } catch (e) { /* 손상된 저장값은 무시 */ }
+  // 2) URL 쿼리가 있으면 그 값이 우선
+  const params = new URLSearchParams(location.search);
+  if ([...params.keys()].length) applySettings(k => params.get(k));
   // 모드에 맞는 입력칸 표시 (mode change 핸들러 등록 전이라 직접 토글)
   const power = document.getElementById('mode').value === 'power';
   document.getElementById('speedLabel').style.display  = power ? 'none' : '';
@@ -1183,6 +1238,14 @@ function syncSettingsToUrl() {
 for (const [, id] of SETTING_FIELDS) {
   document.getElementById(id).addEventListener('change', syncSettingsToUrl);
 }
+updateBarNote();
+document.getElementById('windUnit').addEventListener('change', () => {
+  updateBarNote();
+  // 이미 분석한 결과가 있으면 단위만 바꿔 다시 그림
+  if (window._lastStatsArgs && typeof renderStats === 'function') {
+    renderStats(...window._lastStatsArgs);
+  }
+});
 document.getElementById('shareSettings').addEventListener('click', async () => {
   const url = buildSettingsUrl();
   syncSettingsToUrl();
@@ -1830,7 +1893,7 @@ function updateTrackTooltip(lat, lon, heading, speedMs) {
     windDir = trackWind.windDir; windSpeed = trackWind.windSpeed;
   }
   if (typeof windDir === 'number') {
-    lines.push(`<span class="lbl">풍</span>${dirToCompass(windDir)}풍 ${((windSpeed||0)/3.6).toFixed(1)} m/s`);
+    lines.push(`<span class="lbl">풍</span>${dirToCompass(windDir)}풍 ${fmtWind(windSpeed||0)}`);
     if (typeof heading === 'number') {
       const score = windScore(heading, windDir);
       const cls = score > 0.05 ? 'tail' : score < -0.05 ? 'head' : '';
@@ -2543,7 +2606,7 @@ function drawSegments(segments) {
       `진행: ${s.bearing.toFixed(0)}°<br>`
       + (typeof s.windDir === 'number'
           ? `풍향: ${s.windDir.toFixed(0)}° (불어오는)<br>`
-            + `풍속: ${(s.windSpeed/3.6).toFixed(1)} m/s<br>`
+            + `풍속: ${fmtWind(s.windSpeed)}<br>`
             + `풍 효과: ${(s.score*100).toFixed(0)}% ${s.score>0.05?'순풍':s.score<-0.05?'역풍':'중립'}<br>`
             + (s.temperature != null ? `기온: ${s.temperature.toFixed(1)}°C<br>` : '')
           : '풍 데이터 없음<br>')
@@ -2634,7 +2697,9 @@ function formatMin(min) {
   return h ? `${h}h ${m}m` : `${m}m`;
 }
 
+let lastAnalysisRunMs = null; // 분석 실행 시각 (데이터 기준 시각 표시용)
 function renderStats(segments, startMs, totalH, avgKmh, kin) {
+  window._lastStatsArgs = [segments, startMs, totalH, avgKmh, kin];
   const totalM = segments.reduce((a, s) => a + s.distance, 0);
   const arriveMs = startMs + totalH * 3600 * 1000;
   const restMin = kin && kin.restSec ? Math.round(kin.restSec / 60) : 0;
@@ -2672,7 +2737,7 @@ function renderStats(segments, startMs, totalH, avgKmh, kin) {
     <span class="stat-pill"><strong>예상 소요</strong> ${formatDuration(totalH)}</span>
     <span class="stat-pill"><strong>도착 예상</strong> ${fmtHHMM(new Date(arriveMs))}</span>
     <span class="stat-pill"><strong>평균 속도</strong> ${avgKmh.toFixed(1)} km/h</span>
-    <span class="stat-pill avg-wind-pill"><strong>평균 풍속</strong> ${(avgWindKmh/3.6).toFixed(1)} m/s</span>
+    <span class="stat-pill avg-wind-pill"><strong>평균 풍속</strong> ${fmtWind(avgWindKmh)}</span>
     <span class="stat-pill tail-pill" style="background:#d6f6ff; color:#005f7a;"><strong>순풍 구간</strong> ${(tailDist/1000).toFixed(1)}km (${pct(tailDist)})</span>
     <span class="stat-pill head-pill" style="background:#fde0ec; color:#7a0033;"><strong>역풍 구간</strong> ${(headDist/1000).toFixed(1)}km (${pct(headDist)})</span>
     ${(maxGrade > 0 || minGrade < 0) ? `<span class="stat-pill" style="background:#f1f5f9;"><strong>경사</strong> 최대 ${maxGrade.toFixed(1)}% / ${minGrade.toFixed(1)}%</span>` : ''}
@@ -2691,7 +2756,7 @@ function renderStats(segments, startMs, totalH, avgKmh, kin) {
     }
     const hardestHtml = hardest
       ? `<div class="summary-value">${(hardest.seg.cumDistance/1000).toFixed(1)} km 지점</div>
-         <div class="summary-sub">역풍 성분 ${(hardest.seg.score*100).toFixed(0)}% · 풍속 ${((hardest.seg.windSpeed||0)/3.6).toFixed(1)} m/s</div>`
+         <div class="summary-sub">역풍 성분 ${(hardest.seg.score*100).toFixed(0)}% · 풍속 ${fmtWind(hardest.seg.windSpeed||0)}</div>`
       : `<div class="summary-value">역풍 구간 없음</div>
          <div class="summary-sub">전 구간 순풍 또는 측풍입니다</div>`;
     summaryEl.innerHTML = `
@@ -2708,6 +2773,11 @@ function renderStats(segments, startMs, totalH, avgKmh, kin) {
       <div class="summary-item">
         <span class="summary-label">가장 힘든 구간</span>
         ${hardestHtml}
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">데이터 기준</span>
+        <div class="summary-value">${lastAnalysisRunMs ? fmtHHMM(new Date(lastAnalysisRunMs)) : '—'}</div>
+        <div class="summary-sub">Open-Meteo ECMWF 예보를 분석 실행 시각에 조회했습니다</div>
       </div>
     `;
     summaryEl.classList.remove('hidden');
@@ -2851,7 +2921,7 @@ function buildAiPrompt() {
       const grade = typeof s.grade === 'number' ? (s.grade >= 0 ? '+' : '') + s.grade.toFixed(1) + '%' : '—';
       const temp = typeof s.temperature === 'number' ? s.temperature.toFixed(1) + '°C' : '—';
       const wx   = s.weatherCode != null ? weatherText(s.weatherCode) : '—';
-      const ws   = typeof s.windSpeed === 'number' ? (s.windSpeed/3.6).toFixed(1) + 'm/s' : '—';
+      const ws   = typeof s.windSpeed === 'number' ? fmtWind(s.windSpeed) : '—';
       const tag  = typeof s.score === 'number'
         ? (s.score > 0.1 ? '순풍' : s.score < -0.1 ? '역풍' : '측풍') : '—';
       samples.push(`- ${String(km).padStart(3)}km / ${time} / 고도 ${ele} (${grade}) / ${wx} ${temp} / 풍 ${ws} ${tag}`);
@@ -3416,7 +3486,7 @@ function renderElevation(segments, baseSpeed) {
     else { tEl.speed.textContent = '—'; tEl.speed.className = 't-speed'; }
     if (typeof s.windSpeed === 'number') {
       const tag = s.score > 0.05 ? '순풍' : s.score < -0.05 ? '역풍' : '중립';
-      tEl.wind.textContent = (s.windSpeed/3.6).toFixed(1) + ' m/s ' + tag;
+      tEl.wind.textContent = fmtWind(s.windSpeed) + ' ' + tag;
       tEl.wind.className = 't-wind ' + (s.score > 0.05 ? 'tail' : s.score < -0.05 ? 'head' : 'e');
     } else { tEl.wind.textContent = '—'; tEl.wind.className = 't-wind'; }
     tEl.wx.textContent = (s.weatherCode != null) ? weatherEmoji(s.weatherCode) + ' ' + weatherText(s.weatherCode) : '—';
@@ -3953,12 +4023,25 @@ document.getElementById('sampleCourse').addEventListener('click', () => {
   document.getElementById('run').click();
 });
 
-document.getElementById('gpx').addEventListener('change', async (ev) => {
-  const f = ev.target.files[0];
+async function loadGpxFile(f) {
   if (!f) return;
   gpxText = await f.text();
-  document.getElementById('status').textContent = `${f.name} 로드됨 (${(f.size/1024).toFixed(1)} KB)`;
-});
+  document.getElementById('status').textContent = `${f.name} 로드됨 (${(f.size/1024).toFixed(1)} KB) — 분석 버튼을 누르세요.`;
+}
+document.getElementById('gpx').addEventListener('change', (ev) => loadGpxFile(ev.target.files[0]));
+// GPX 드래그앤드롭 — 화면 어디에 놓아도 로드 (패널 강조 표시)
+(function setupDragDrop(){
+  const panel = document.getElementById('panel');
+  let depth = 0;
+  window.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; panel.classList.add('dragover'); });
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('dragleave', (e) => { depth = Math.max(0, depth-1); if (!depth) panel.classList.remove('dragover'); });
+  window.addEventListener('drop', (e) => {
+    e.preventDefault(); depth = 0; panel.classList.remove('dragover');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadGpxFile(f);
+  });
+})();
 
 
 // 입력 모드 토글 (평속 ↔ 파워)
@@ -3986,6 +4069,7 @@ document.getElementById('run').addEventListener('click', async () => {
   const model = 'ecmwf_ifs025'; // ECMWF 고정
 
   btn.disabled = true;
+  lastAnalysisRunMs = Date.now();
   try {
     const startMs = new Date(startStr).getTime();
     const direction = document.getElementById('direction').value;
