@@ -158,6 +158,41 @@
   }
   #gauge .tail-pct { color:#00c8f0; min-width:170px; text-align:left; }
   #gauge .head-pct { color:#ec0867; min-width:170px; text-align:right; }
+  /* 범례 숫자 눈금 — 바람 성분 비율(windScore: 순풍 +1 ~ 역풍 -1) 기준 */
+  #gauge .bar-wrap { flex:1; display:flex; flex-direction:column; gap:2px; min-width:0; }
+  #gauge .bar-wrap .bar { flex:none; width:100%; }
+  #gauge .bar-scale {
+    display:flex; justify-content:space-between;
+    font-size:10px; font-weight:600; color:#9ca3af; letter-spacing:0;
+  }
+  #gauge .bar-note { font-size:10px; font-weight:500; color:#6b7280; text-align:center; }
+
+  /* 한 줄 소개문 */
+  #panel .intro {
+    flex-basis:100%; order:-1;
+    font-size:12.5px; font-weight:500; color:#475569; line-height:1.45;
+  }
+  body.dark #panel .intro { color:#cbd5e1; }
+  #panel.collapsed > .intro,
+  #panel.tracking > .intro,
+  #panel.collapsed > #sampleCourse,
+  #panel.tracking > #sampleCourse { display:none !important; }
+
+  /* 샘플 코스 버튼 — 보조(outline) 스타일 */
+  #panel button#sampleCourse {
+    background:#ffffff; color:#2563eb;
+    border:1px solid #93c5fd; box-shadow:none;
+  }
+  #panel button#sampleCourse:hover { background:#eff6ff; filter:none; }
+  body.dark #panel button#sampleCourse { background:transparent; color:#93c5fd; border-color:#3b82f6; }
+
+  /* 분석 버튼 — 핵심 행동으로 강조 */
+  #panel button#run {
+    height:44px; padding:0 38px; font-size:16px; font-weight:800;
+    background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);
+    box-shadow:0 4px 14px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+  #panel button#run:hover { box-shadow:0 6px 18px rgba(37,99,235,0.55), inset 0 1px 0 rgba(255,255,255,0.22); }
 
   #stats {
     display:flex; gap:10px; padding:8px 14px; font-size:13px;
@@ -716,7 +751,10 @@
     /* #status는 panel 밖으로 이동되어 별도 footer 스타일 적용됨 */
     #bestResult { font-size:11px; flex-basis:100%; }
     #findBestTime, #aiPrompt { display:none !important; }
+    #panel button#run { height:40px; padding:0 28px; font-size:15px; }
+    #panel .intro { font-size:11.5px; }
     #gauge { padding:6px 10px; gap:8px; font-size:10.5px; }
+    #gauge .bar-note { display:none; }
     #gauge .tail-pct, #gauge .head-pct { min-width:110px; }
     #stats { gap:4px; padding:5px 8px; font-size:11px; }
     .stat-pill { padding:1px 6px; font-size:11px; }
@@ -797,6 +835,7 @@
     <span class="brand-icon" aria-hidden="true">🌬</span>
     <span class="brand-text">snoopy<span class="brand-dot">-</span>windy</span>
   </button>
+  <p class="intro">GPX 코스를 올리면 시간대별 바람·경사·날씨를 분석해 라이딩 조건을 미리 확인할 수 있습니다. 파일이 없으면 샘플 코스로 먼저 눌러 보세요.</p>
   <label>GPX 파일
     <input type="file" id="gpx" accept=".gpx,application/gpx+xml,application/xml,text/xml,application/octet-stream,*/*">
   </label>
@@ -833,6 +872,7 @@
   </label>
   <div class="panel-break"></div>
   <button id="run">분석</button>
+  <button id="sampleCourse" type="button" title="내장 샘플 코스(한강 자전거길 일부)로 바로 분석합니다">▶ 샘플 코스</button>
   <button id="useCurrentLoc" type="button" title="현재 GPS 위치에서 가장 가까운 GPX 지점부터 분석합니다">📍 현재위치 기준</button>
   <button id="trackToggle" type="button" title="GPS 위치 변화에 따라 지도가 자동으로 따라갑니다">🛰 추적 시작</button>
   <button id="rerouteToggle" type="button" title="추적 시작 시 현재 위치 기준으로 코스 앞부분을 자동으로 잘라내고 재분석">🔄 재탐색 ON</button>
@@ -845,9 +885,13 @@
   <span id="bestResult"></span>
 </div>
 
-<div id="gauge">
+<div id="gauge" title="바람 성분 비율: 순풍 +1 ~ 역풍 -1. 순풍/역풍 판정은 |비율| 0.15 이상, 강한 순풍/역풍은 |비율| 0.5 이상이면서 풍속 8km/h 이상, 풍속 1km/h 미만은 무풍으로 표시합니다.">
   <span class="tail-pct" id="tailPct">— TAILWIND</span>
-  <div class="bar"></div>
+  <div class="bar-wrap">
+    <div class="bar"></div>
+    <div class="bar-scale" aria-hidden="true"><span>+1</span><span>+0.5</span><span>0 측풍</span><span>-0.5</span><span>-1</span></div>
+    <div class="bar-note">바람 성분 비율 · 강한 순풍/역풍: |비율| ≥ 0.5 &amp; 풍속 ≥ 8km/h</div>
+  </div>
   <span class="head-pct" id="headPct">HEADWIND —</span>
 </div>
 
@@ -883,7 +927,7 @@
 
 // ===== 빌드 버전 (캐시된 구버전 식별용 — 매 commit 시 수동 갱신) =====
 // 화면 표시는 지도 좌측 하단 오버레이에서 처리 (build-ver-overlay)
-const BUILD_VERSION = '2026-05-31b';
+const BUILD_VERSION = '2026-12-18a';
 
 // 메인 그래프에 풍 영향 보정 속도 라인을 그릴지 여부 (기본 off)
 let SHOW_SPEED_LINE = false;
@@ -1354,7 +1398,7 @@ async function startCompass() {
         return false;
       }
     } catch (err) {
-      document.getElementById('status').textContent = '나침반 권한 요청 실패: ' + err.message;
+      document.getElementById('status').textContent = '나침반 권한을 요청하지 못했습니다. 나침반 버튼을 눌러 다시 시도해 주세요.';
       return false;
     }
   }
@@ -1564,18 +1608,8 @@ function renderWindGraph(segments) {
     }
   });
 
-  // 기본 ON — 사용자가 명시적으로 OFF한 적 없으면 자동 시작 시도
-  //   Android: 즉시 작동, iOS: 권한 요청은 사용자 제스처 필요라 첫 진입엔 silent fail
-  if (localStorage.getItem('wind_compass_off') !== '1') {
-    // 약간 지연 후 시도 (DOM/leaflet 안정화)
-    setTimeout(async () => {
-      const ok = await startCompass();
-      if (ok) {
-        btn.classList.add('active');
-        btn.textContent = '🧭 나침반 ON';
-      }
-    }, 500);
-  }
+  // 나침반은 자동 시작하지 않음 — 권한 요청은 버튼 클릭(사용자 제스처) 안에서만 수행
+  //   (자동 시작 시 iOS에서 권한 오류가 화면에 그대로 노출되는 문제 방지)
 })();
 
 // 현재 위치 마커 색상을 이동방향 vs 풍향에 따라 갱신 (순풍=파랑, 역풍=빨강, 중립=회색)
@@ -3753,6 +3787,30 @@ document.getElementById('useCurrentLoc').addEventListener('click', () => {
     btn.textContent = prevLabel;
     status.textContent = '위치 가져오기 실패: ' + err.message;
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+});
+
+// ▶ 샘플 코스 — 내장 GPX(한강 자전거길 여의도→잠실 구간 단순화)로 바로 분석
+const SAMPLE_GPX_POINTS = [
+  [37.5283, 126.9325, 8], [37.5255, 126.9510, 7], [37.5190, 126.9680, 7],
+  [37.5085, 126.9815, 8], [37.5105, 126.9960, 7], [37.5120, 127.0120, 7],
+  [37.5175, 127.0260, 8], [37.5265, 127.0385, 8], [37.5280, 127.0520, 7],
+  [37.5220, 127.0700, 7], [37.5170, 127.0880, 8], [37.5155, 127.1020, 8],
+];
+function buildSampleGpx() {
+  const pts = SAMPLE_GPX_POINTS
+    .map(([lat, lon, ele]) => `      <trkpt lat="${lat}" lon="${lon}"><ele>${ele}</ele></trkpt>`)
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="snoopy-windy sample" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>샘플 코스 (한강 여의도→잠실)</name><trkseg>
+${pts}
+  </trkseg></trk>
+</gpx>`;
+}
+document.getElementById('sampleCourse').addEventListener('click', () => {
+  gpxText = buildSampleGpx();
+  document.getElementById('status').textContent = '샘플 코스(한강 여의도→잠실) 로드됨 — 분석 시작…';
+  document.getElementById('run').click();
 });
 
 document.getElementById('gpx').addEventListener('change', async (ev) => {
